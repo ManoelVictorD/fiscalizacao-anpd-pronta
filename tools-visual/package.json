@@ -4,6 +4,6 @@
   "version": "1.0.0",
   "description": "Ferramentas do gate visual: axe-core para acessibilidade real no navegador.",
   "devDependencies": {
-    "axe-core": "4.11.0"
+    "axe-core": "4.14.1"
   }
 }
