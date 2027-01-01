@@ -51,7 +51,11 @@ def main() -> int:
             # axe-core: violacoes critical/serious reprovam o gate
             axe_js = RAIZ / "tools-visual/node_modules/axe-core/axe.min.js"
             if axe_js.exists():
-                pagina.add_script_tag(path=str(axe_js))
+                # Via URL da mesma origem: a CSP script-src 'self' da
+                # vitrine bloqueia script inline injetado por path.
+                pagina.add_script_tag(
+                    url=url.replace("index.html",
+                                    "tools-visual/node_modules/axe-core/axe.min.js"))
                 violacoes = pagina.evaluate(
                     "async () => { const r = await axe.run();"
                     " return r.violations.filter(v => ['critical','serious'].includes(v.impact))"
