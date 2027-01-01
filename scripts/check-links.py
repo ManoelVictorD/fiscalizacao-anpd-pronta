@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Verifica links internos da vitrine e do README (links integros, A174).
 
 Sem rede externa: confere que todo href/src local apontado existe no repo e

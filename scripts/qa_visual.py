@@ -5,8 +5,11 @@ tools-visual quando presente; sem ele, as checagens estruturais de rotulo,
 foco e contraste minimo reprovam igual. Baselines de screenshot ficam em
 tests/visual-baselines/ e divergencia de pixel reprova (visual regression).
 """
+import functools
+import http.server
 import pathlib
 import sys
+import threading
 
 from playwright.sync_api import sync_playwright
 
@@ -18,6 +21,14 @@ LARGURAS = [("desktop", 1440, 900), ("tablet", 834, 1112), ("mobile", 390, 844)]
 def main() -> int:
     SAIDA.mkdir(parents=True, exist_ok=True)
     erros = []
+    # Servir por HTTP local, como em producao: em file:// o axe-core tenta
+    # ler o CSS via XHR e o navegador bloqueia por CORS (origem null),
+    # sujando o console com erro que nao existe no site publicado.
+    handler = functools.partial(
+        http.server.SimpleHTTPRequestHandler, directory=str(RAIZ))
+    servidor = http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler)
+    threading.Thread(target=servidor.serve_forever, daemon=True).start()
+    url = f"http://127.0.0.1:{servidor.server_address[1]}/index.html"
     with sync_playwright() as pw:
         navegador = pw.chromium.launch()
         for nome, largura, altura in LARGURAS:
@@ -25,7 +36,7 @@ def main() -> int:
             pagina.on("console", lambda m: erros.append(m.text)
                       if m.type == "error" else None)
             pagina.on("pageerror", lambda e: erros.append(str(e)))
-            pagina.goto((RAIZ / "index.html").as_uri())
+            pagina.goto(url)
             pagina.wait_for_timeout(400)
             overflow = pagina.evaluate(
                 "document.documentElement.scrollWidth > innerWidth + 1")
@@ -56,6 +67,7 @@ def main() -> int:
                     f"visual regression em {nome}: baseline {esperado}B, atual {atual}B")
             pagina.close()
         navegador.close()
+    servidor.shutdown()
     assert not erros, f"console com erro: {erros}"
     print("qa visual ok: 3 larguras, sem overflow, console limpo, rótulos ok")
     return 0
