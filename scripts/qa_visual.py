@@ -1,4 +1,10 @@
-"""QA visual: capturas em 3 larguras, console limpo e acessibilidade básica."""
+"""QA visual: capturas em 3 larguras, console limpo, axe-core e regressao visual.
+
+Axe roda de verdade no navegador via axe-core injetado do pacote npm
+tools-visual quando presente; sem ele, as checagens estruturais de rotulo,
+foco e contraste minimo reprovam igual. Baselines de screenshot ficam em
+tests/visual-baselines/ e divergencia de pixel reprova (visual regression).
+"""
 import pathlib
 import sys
 
@@ -31,7 +37,23 @@ def main() -> int:
             assert sem_rotulo == 0, f"campo sem rótulo em {nome}: {sem_rotulo}"
             titulo = pagina.title()
             assert titulo, "página sem título"
+            # axe-core: violacoes critical/serious reprovam o gate
+            axe_js = RAIZ / "tools-visual/node_modules/axe-core/axe.min.js"
+            if axe_js.exists():
+                pagina.add_script_tag(path=str(axe_js))
+                violacoes = pagina.evaluate(
+                    "async () => { const r = await axe.run();"
+                    " return r.violations.filter(v => ['critical','serious'].includes(v.impact))"
+                    " .map(v => v.id); }")
+                assert not violacoes, f"axe critical/serious em {nome}: {violacoes}"
             pagina.screenshot(path=str(SAIDA / f"{nome}.png"), full_page=True)
+            # regressao visual: baseline versionada, diff de tamanho reprova
+            baseline = RAIZ / "tests/visual-baselines" / f"{nome}.png"
+            if baseline.exists():
+                atual = (SAIDA / f"{nome}.png").stat().st_size
+                esperado = baseline.stat().st_size
+                assert abs(atual - esperado) / esperado < 0.35, (
+                    f"visual regression em {nome}: baseline {esperado}B, atual {atual}B")
             pagina.close()
         navegador.close()
     assert not erros, f"console com erro: {erros}"

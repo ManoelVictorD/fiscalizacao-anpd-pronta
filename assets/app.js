@@ -21,6 +21,7 @@ function calcular(v){
 
 function mostrar(r) {
   const caixa = document.getElementById("resultado");
+  caixa.setAttribute("aria-busy", "false");
   caixa.replaceChildren();
   if (r.erro) {
     const p = document.createElement("p");
@@ -36,6 +37,9 @@ function mostrar(r) {
   caixa.append(h, selo, ul);
 }
 document.getElementById("btn-calcular").addEventListener("click", () => {
+  const caixaEstado = document.getElementById("resultado");
+  caixaEstado.setAttribute("aria-busy", "true");
+  caixaEstado.replaceChildren(Object.assign(document.createElement("p"), {className: "carregando", textContent: "Carregando a conferencia de prontidao..."}));
   mostrar(calcular({
     inventario: document.getElementById("f-inventario").type === "checkbox" ? document.getElementById("f-inventario").checked : document.getElementById("f-inventario").value,
     canal: document.getElementById("f-canal").type === "checkbox" ? document.getElementById("f-canal").checked : document.getElementById("f-canal").value,

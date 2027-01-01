@@ -22,6 +22,8 @@ jobs:
         run: |
           mkdir -p _site/assets
           cp index.html _site/
+          mkdir -p _site/.well-known
+          cp .well-known/security.txt _site/.well-known/
           cp assets/style.css _site/assets/
           cp assets/*.js _site/assets/ 2>/dev/null || true
           cp manifest.webmanifest sw.js _site/ 2>/dev/null || true

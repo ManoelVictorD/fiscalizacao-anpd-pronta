@@ -50,6 +50,11 @@ jobs:
           python-version: "3.12"
       - name: Instalar navegador de teste
         run: pip install playwright==1.66.0 && python -m playwright install --with-deps chromium
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: "24"
+      - name: Instalar axe-core do gate visual
+        run: npm install --prefix tools-visual --ignore-scripts
       - name: QA visual, acessibilidade e console
         run: python scripts/qa_visual.py
       - name: Guardar capturas

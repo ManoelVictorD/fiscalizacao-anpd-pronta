@@ -1,0 +1,4 @@
+Contact: https://github.com/ManoelVictorD/fiscalizacao-anpd-pronta/security/advisories/new
+Expires: 2027-06-30T00:00:00.000Z
+Preferred-Languages: pt-BR, en
+Canonical: https://manoelvictord.github.io/fiscalizacao-anpd-pronta/.well-known/security.txt
